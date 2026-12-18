@@ -1,4 +1,4 @@
-# Handoff — AI Growth & Conversion Studio (PoC)
+# Handoff — Growth Lab (PoC)
 
 Actualizado a 18/12/2026.
 
