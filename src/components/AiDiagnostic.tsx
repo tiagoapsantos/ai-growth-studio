@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bot, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
 import { generateDiagnostic, type DiagnosticInput, type DiagnosticResult } from '../data/studioData';
 
 interface AiDiagnosticProps {
@@ -19,9 +19,9 @@ const BOTTLENECKS = [
 ];
 
 const CHANNELS = [
-  { id: 'organic', label: 'SEO / Tráfego Orgânico' },
+  { id: 'organic', label: 'SEO / Orgânico' },
   { id: 'paid', label: 'Meta / Google Ads' },
-  { id: 'outbound', label: 'LinkedIn / Prospeção' },
+  { id: 'outbound', label: 'LinkedIn / Direto' },
 ];
 
 export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
@@ -31,32 +31,53 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
     channel: 'organic',
   });
   const [result, setResult] = useState<DiagnosticResult | null>(null);
+  const [copied, setCopied] = useState(false);
 
   function handleGenerate() {
     const generated = generateDiagnostic(input);
     setResult(generated);
+    setCopied(false);
     onDiagnosticComplete(generated);
   }
 
+  function handleCopy() {
+    if (!result) return;
+    const text = [
+      `Diagnóstico AI Growth Studio (${result.estimatedSpeedup})`,
+      result.summary,
+      '',
+      'Plano de Ação:',
+      ...result.actions.map((a, i) => `${i + 1}. ${a}`),
+      '',
+      'Testes A/B Sugeridos:',
+      ...result.abVariants.map((v) => `- ${v.label} (${v.predictedLift}): "${v.headline}"`),
+    ].join('\n');
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
   return (
-    <section id="diagnostico" className="border-t border-zinc-800/80 bg-zinc-900/20 py-16">
+    <section id="diagnostico" className="border-b border-stone-300 bg-[#efece6] py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
-            <Bot className="h-5 w-5" />
-          </div>
+        <div className="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-2xl font-bold text-white">Assistente de Diagnóstico IA</h2>
-            <p className="text-sm text-zinc-400">
-              Responda em 3 cliques para gerar um plano de ação e variações A/B de copy.
-            </p>
+            <span className="font-mono text-xs uppercase tracking-widest text-[#c2410c]">
+              02 / Qualificação &amp; Copy
+            </span>
+            <h2 className="font-editorial mt-1 text-3xl text-stone-900">
+              Assistente de Diagnóstico
+            </h2>
           </div>
+          <p className="text-sm text-stone-600">
+            Responda em 3 cliques para gerar um plano de ação e variações A/B.
+          </p>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
-          <div className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 lg:col-span-5">
+          <div className="space-y-5 rounded-md border border-stone-300 bg-[#fffdf9] p-6 lg:col-span-5">
             <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <label className="mb-2 block font-mono text-[11px] uppercase tracking-widest text-stone-500">
                 1. Objetivo Principal
               </label>
               <div className="space-y-2">
@@ -65,10 +86,10 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
                     key={g.id}
                     type="button"
                     onClick={() => setInput({ ...input, goal: g.id })}
-                    className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                    className={`w-full rounded-md border px-3.5 py-2.5 text-left text-sm transition ${
                       input.goal === g.id
-                        ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                        : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'
+                        ? 'border-stone-900 bg-stone-900 text-[#f6f4ef]'
+                        : 'border-stone-300 bg-[#f6f4ef]/60 text-stone-700 hover:border-stone-500'
                     }`}
                   >
                     {g.label}
@@ -78,7 +99,7 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <label className="mb-2 block font-mono text-[11px] uppercase tracking-widest text-stone-500">
                 2. Maior Gargalo Atual
               </label>
               <div className="space-y-2">
@@ -87,10 +108,10 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
                     key={b.id}
                     type="button"
                     onClick={() => setInput({ ...input, bottleneck: b.id })}
-                    className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                    className={`w-full rounded-md border px-3.5 py-2.5 text-left text-sm transition ${
                       input.bottleneck === b.id
-                        ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                        : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'
+                        ? 'border-stone-900 bg-stone-900 text-[#f6f4ef]'
+                        : 'border-stone-300 bg-[#f6f4ef]/60 text-stone-700 hover:border-stone-500'
                     }`}
                   >
                     {b.label}
@@ -100,7 +121,7 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <label className="mb-2 block font-mono text-[11px] uppercase tracking-widest text-stone-500">
                 3. Canal Prioritário
               </label>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -109,10 +130,10 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
                     key={c.id}
                     type="button"
                     onClick={() => setInput({ ...input, channel: c.id })}
-                    className={`rounded-xl border px-3 py-2 text-center text-xs font-medium transition ${
+                    className={`rounded-md border px-3 py-2 text-center text-xs font-medium transition ${
                       input.channel === c.id
-                        ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                        : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'
+                        ? 'border-stone-900 bg-stone-900 text-[#f6f4ef]'
+                        : 'border-stone-300 bg-[#f6f4ef]/60 text-stone-700 hover:border-stone-500'
                     }`}
                   >
                     {c.label}
@@ -124,74 +145,96 @@ export function AiDiagnostic({ onDiagnosticComplete }: AiDiagnosticProps) {
             <button
               type="button"
               onClick={handleGenerate}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500"
+              className="w-full rounded-md bg-[#c2410c] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#9a3412]"
             >
-              <Sparkles className="h-4 w-4" />
-              Gerar Diagnóstico & Copy A/B
+              Gerar Diagnóstico &amp; Copy A/B
             </button>
           </div>
 
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-6 lg:col-span-7">
+          <div className="rounded-md border border-stone-300 bg-[#fffdf9] p-6 lg:col-span-7">
             {!result ? (
               <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
-                <Bot className="mb-3 h-10 w-10 text-zinc-600" />
-                <p className="text-sm font-medium text-zinc-300">
+                <p className="font-editorial text-xl text-stone-800">
                   Pronto para simular o diagnóstico
                 </p>
-                <p className="mt-1 max-w-sm text-xs text-zinc-500">
-                  Selecione as 3 opções ao lado e clique em "Gerar Diagnóstico" para ver o plano de ação e testes A/B gerados na hora.
+                <p className="mt-2 max-w-sm text-xs leading-relaxed text-stone-500">
+                  Selecione as 3 opções ao lado e clique em &ldquo;Gerar Diagnóstico&rdquo; para ver o plano de ação e testes A/B.
                 </p>
               </div>
             ) : (
               <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-4">
                   <div>
-                    <span className="inline-block rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
+                    <span className="inline-block rounded bg-orange-100 px-2 py-0.5 font-mono text-[11px] font-medium text-[#c2410c]">
                       {result.estimatedSpeedup}
                     </span>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-200">{result.summary}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-stone-800">{result.summary}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setResult(null)}
-                    className="rounded-lg border border-zinc-800 p-2 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
-                    title="Reiniciar"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-900 hover:text-stone-900"
+                      title="Copiar diagnóstico"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-700" />
+                          <span className="text-emerald-700">Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copiar</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setResult(null)}
+                      className="rounded-md border border-stone-300 p-1.5 text-stone-600 hover:border-stone-900 hover:text-stone-900"
+                      title="Reiniciar"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div>
-                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  <h3 className="mb-3 font-mono text-[11px] uppercase tracking-widest text-stone-500">
                     Plano de Ação Recomendado
                   </h3>
-                  <ul className="space-y-2.5">
+                  <ol className="space-y-2.5">
                     {result.actions.map((action, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-sm text-zinc-300">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+                      <li key={idx} className="flex items-start gap-3 text-sm text-stone-700">
+                        <span className="font-mono text-xs font-semibold text-[#c2410c]">
+                          0{idx + 1}.
+                        </span>
                         <span>{action}</span>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
 
                 <div>
-                  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  <h3 className="mb-3 font-mono text-[11px] uppercase tracking-widest text-stone-500">
                     Sugestões de Teste A/B (Headlines)
                   </h3>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {result.abVariants.map((v) => (
                       <div
                         key={v.label}
-                        className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4"
+                        className="rounded-md border border-stone-300 bg-[#f6f4ef] p-4"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-medium text-zinc-400">{v.label}</span>
-                          <span className="rounded bg-indigo-500/15 px-2 py-0.5 text-xs font-semibold text-indigo-300">
+                          <span className="text-xs font-medium text-stone-600">{v.label}</span>
+                          <span className="font-mono text-xs font-semibold text-[#c2410c]">
                             {v.predictedLift}
                           </span>
                         </div>
-                        <p className="mt-2 text-sm font-medium text-white">"{v.headline}"</p>
+                        <p className="mt-2 font-editorial text-base text-stone-900">
+                          &ldquo;{v.headline}&rdquo;
+                        </p>
                       </div>
                     ))}
                   </div>
