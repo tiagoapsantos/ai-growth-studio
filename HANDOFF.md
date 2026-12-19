@@ -1,6 +1,6 @@
 # Handoff — Growth Lab (PoC)
 
-Actualizado a 18/12/2026.
+Actualizado a 19/12/2026.
 
 ## Identificação
 - **URL público:** https://tiagoapsantos.github.io/ai-growth-studio/
@@ -16,6 +16,7 @@ Actualizado a 18/12/2026.
 - `src/components/AiDiagnostic.tsx`: qualificação em 3 passos com botão de copiar resultado.
 - `src/components/LiveImpactPanel.tsx`: métricas em tempo real ligadas às interações da página.
 - `src/components/ArchitectureSection.tsx`: secção técnica para recrutadores.
+- `src/components/TrustMatrix.tsx`: matriz de validação (regras sobre o que a IA pode gerar e o que exige revisão humana / RGPD).
 
 ## Comandos
 - `npm run dev` — servidor local (`http://localhost:5173`)
