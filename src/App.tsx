@@ -4,6 +4,7 @@ import { RoiCalculator, type RoiState } from './components/RoiCalculator';
 import { AiDiagnostic } from './components/AiDiagnostic';
 import { LiveImpactPanel } from './components/LiveImpactPanel';
 import { ArchitectureSection } from './components/ArchitectureSection';
+import { TrustMatrix } from './components/TrustMatrix';
 import type { PersonaId } from './data/studioData';
 
 export function App() {
@@ -38,6 +39,9 @@ export function App() {
             <a href="#arquitetura" className="hidden transition hover:text-stone-900 sm:inline">
               Arquitetura
             </a>
+            <a href="#validacao" className="hidden transition hover:text-stone-900 md:inline">
+              Validação
+            </a>
           </nav>
         </div>
       </header>
@@ -48,6 +52,7 @@ export function App() {
         <AiDiagnostic onDiagnosticComplete={() => setDiagnosticsRun((n) => n + 1)} />
         <LiveImpactPanel persona={persona} roi={roi} diagnosticsRun={diagnosticsRun} />
         <ArchitectureSection />
+        <TrustMatrix />
       </main>
 
       <footer className="border-t border-stone-300 py-8 text-center text-xs text-stone-500">
